@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parshan Mohammadgiahi | Resume</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+
+      <!-- Header -->
+      <header>
+        <h1>Parshan Mohammadgiahi</h1>
+        <div class="contact">
+          <span>+44 7849894951</span>
+          <span class="sep">|</span>
+          <span>UK</span>
+          <span class="sep">|</span>
+          <a href="mailto:parshanmg01@gmail.com">parshanmg01@gmail.com</a>
+          <span class="sep">|</span>
+          <a href="https://www.linkedin.com/in/parshangiahi" target="_blank">linkedin.com/in/parshangiahi</a>
+        </div>
+      </header>
+
+      <!-- Visitor Counter -->
+      <div class="visitor-bar">
+        <span>👁 Visitor count: <span id="visitor-count">—</span></span>
+      </div>
+
+      <!-- Professional Summary -->
+      <section>
+        <h2>Professional Summary</h2>
+        <p>
+          Computer Science graduate (Lancaster University) with backend development and QA experience, building toward
+          cloud infrastructure and automation. AWS Certified Solutions Architect with hands-on Terraform experience
+          provisioning multi-tier AWS infrastructure (VPC, EC2, RDS, IAM), alongside backend work in Python, Django, and
+          PostgreSQL. Currently expanding into containerization and CI/CD to round out an end-to-end cloud delivery skill set.
+        </p>
+      </section>
+
+      <!-- Education -->
+      <section>
+        <h2>Education</h2>
+        <div class="entry">
+          <div class="entry-header">
+            <span class="entry-title">Lancaster University &mdash; BSc Hons Computer Science</span>
+            <span class="entry-date">2020 – 2024</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Work Experience -->
+      <section>
+        <h2>Work Experience</h2>
+
+        <div class="entry">
+          <div class="entry-header">
+            <span class="entry-title">Backend Developer Intern &mdash; Pars Amai Net</span>
+            <span class="entry-date">December 2024 – April 2025</span>
+          </div>
+          <ul>
+            <li>Built Django REST Framework endpoints to serve content for an early-stage digital marketing startup, handling validation and error responses consumed by the frontend team.</li>
+            <li>Integrated a third-party analytics API to pull campaign performance data into the platform, parsing JSON responses and storing results in PostgreSQL for client-facing reporting.</li>
+            <li>Updated PostgreSQL models across 2–3 tables to support new feature requests without breaking existing data.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-header">
+            <span class="entry-title">QA Tester Intern &mdash; Selected Geeks</span>
+            <span class="entry-date">July 2021 – September 2021</span>
+          </div>
+          <ul>
+            <li>Performed functional, regression, and edge-case testing on web/mobile apps for an early-stage startup, catching 20+ defects before release.</li>
+            <li>Wrote and maintained unit tests for backend utilities, reducing post-deployment hotfixes by ~20%.</li>
+            <li>Documented reproduction steps in ClickUp and worked directly with developers to verify fixes.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Technical Skills -->
+      <section>
+        <h2>Technical Skills</h2>
+        <div class="skills-grid">
+          <div class="skill-row">
+            <span class="skill-label">Programming Languages</span>
+            <span class="skill-value">Python, JavaScript, HTML, CSS</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-label">Databases</span>
+            <span class="skill-value">MySQL, PostgreSQL, MongoDB</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-label">Tools</span>
+            <span class="skill-value">Git, GitHub, Wireshark, Linux Basics</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-label">Cloud &amp; IaC</span>
+            <span class="skill-value">AWS (VPC, EC2, ALB, RDS, IAM), Terraform</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-label">Core Concepts</span>
+            <span class="skill-value">Data Structures &amp; Algorithms, System Design, Networking, Testing</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Certifications -->
+      <section>
+        <h2>Certifications</h2>
+        <ul>
+          <li><strong>Amazon</strong> &mdash; AWS Certified Solutions Architect – Associate</li>
+          <li><strong>Coursera / IBM</strong> &mdash; Django Application Development with SQL and Databases</li>
+          <li><strong>Coursera / IBM</strong> &mdash; Network Security &amp; Database Vulnerabilities</li>
+        </ul>
+      </section>
+
+      <!-- Projects -->
+      <section>
+        <h2>Projects</h2>
+
+        <div class="entry">
+          <div class="entry-header">
+            <span class="entry-title">Two-Tier AWS Architecture</span>
+            <span class="entry-tags">Terraform &middot; AWS (VPC &middot; EC2 &middot; ALB &middot; RDS) &middot; Git</span>
+          </div>
+          <ul>
+            <li>Provisioned a highly available two-tier AWS infrastructure using Terraform, deploying an Application Load Balancer, 2 EC2 instances, and an RDS MySQL database across 2 Availability Zones in a custom VPC.</li>
+            <li>Structured the codebase into reusable Terraform modules (networking, compute, database) with security groups enforcing strict layer-to-layer access, keeping the database tier fully isolated from the internet.</li>
+            <li>Followed IaC best practices including variable abstraction, sensitive credential exclusion from version control, and modular separation for maintainability.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-header">
+            <span class="entry-title">File Integrity Monitoring Tool</span>
+            <span class="entry-tags">Python &middot; SHA-256 &middot; YAML &middot; pytest &middot; Git</span>
+          </div>
+          <ul>
+            <li>Built a Python CLI tool that detects unauthorized file changes by hashing directory contents with SHA-256 and comparing against a stored YAML baseline, flagging added, removed, and modified files.</li>
+            <li>Wrote a 10-test pytest suite covering all detection scenarios, using fixtures and monkeypatching to isolate tests from the filesystem.</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </body>
+</html>

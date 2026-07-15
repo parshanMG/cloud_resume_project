@@ -109,7 +109,7 @@ resource "aws_cloudfront_distribution" "resume_distribution" {
     allowed_methods        = ["GET", "HEAD"]
     cached_methods         = ["GET", "HEAD"]
     target_origin_id       = "S3-${var.bucket_name}"
-    viewer_protocol_policy = "redirect-to-https"
+    viewer_protocol_policy = "https-only"
 
     forwarded_values {
       query_string = false

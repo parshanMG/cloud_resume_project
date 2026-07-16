@@ -5,11 +5,13 @@ variable "bucket_name" {
 }
 
 variable "domain_name" {
-  description = "The custom domain name for the resume (e.g. resume.yourdomain.com)"
+  description = "Custom domain name (e.g. resume.yourdomain.com). Leave as null to use the auto-assigned CloudFront domain."
   type        = string
+  default     = null
 }
 
 variable "hosted_zone_name" {
-  description = "The Route 53 hosted zone name (e.g. yourdomain.com) — must already exist"
+  description = "Route 53 hosted zone name (e.g. yourdomain.com). Required only when domain_name is set."
   type        = string
+  default     = null
 }

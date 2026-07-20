@@ -7,6 +7,18 @@ terraform {
       version = "~> 5.0"
     }
   }
+
+  # Remote state so both your laptop and GitHub Actions read/write the same
+  # state file. Bucket + lock table are created once via terraform/bootstrap.
+  # Values here are placeholders — override them with -backend-config
+  # (see terraform/backend.hcl.example) since backend blocks can't use variables.
+  backend "s3" {
+    bucket         = "REPLACE_WITH_YOUR_STATE_BUCKET_NAME"
+    key            = "cloud-resume/terraform.tfstate"
+    region         = "us-east-1"
+    dynamodb_table = "terraform-state-lock"
+    encrypt        = true
+  }
 }
 
 # Default provider — used for all resources except ACM

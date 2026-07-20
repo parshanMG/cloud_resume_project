@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "AWS region to deploy resources in"
   type        = string
-  default     = "eu-west-2" # London
+  default     = "us-east-1" # required to match the ACM/CloudFront alias region
 }
 
 variable "environment" {

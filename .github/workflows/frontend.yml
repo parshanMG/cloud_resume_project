@@ -1,1 +1,43 @@
-# Frontend CI/CD — to be implemented in the CI/CD step
+name: Frontend CI/CD
+
+# Runs when frontend files or this workflow file changes on main
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      # Replace the placeholder in counter.js with the real API Gateway URL.
+      # API_GATEWAY_URL is a GitHub secret you set manually after running
+      # `terraform output api_gateway_url` (see instructions below).
+      - name: Inject API Gateway URL
+        run: |
+          sed -i "s#__API_GATEWAY_URL__#${{ secrets.API_GATEWAY_URL }}#g" frontend/counter.js
+
+      # --delete removes files from S3 that no longer exist locally
+      - name: Sync frontend to S3
+        run: |
+          aws s3 sync ./frontend s3://${{ secrets.S3_BUCKET_NAME }} --delete
+
+      # Clears CloudFront's cached copies so visitors get the new files immediately
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/*"

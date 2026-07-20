@@ -12,6 +12,10 @@ crash.*.log
 *.tfvars.json
 !example.tfvars        # allow committed examples
 
+# Backend config contains the real state bucket name
+backend.hcl
+!backend.hcl.example
+
 # Override files (local machine-specific)
 override.tf
 override.tf.json

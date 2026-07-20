@@ -1,0 +1,13 @@
+# Copy this to backend.hcl (gitignored) and fill in the real values from
+# `terraform output` in terraform/bootstrap after running it once.
+#
+# Then initialise with:
+#   terraform init -backend-config=backend.hcl
+#
+# This keeps your real bucket name out of committed code, same idea as tfvars.
+
+bucket         = "your-actual-state-bucket-name"
+key            = "cloud-resume/terraform.tfstate"
+region         = "us-east-1"
+dynamodb_table = "terraform-state-lock"
+encrypt        = true

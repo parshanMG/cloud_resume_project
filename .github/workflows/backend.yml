@@ -1,1 +1,56 @@
-# Backend CI/CD — to be implemented in the CI/CD step
+name: Backend CI/CD
+
+# Runs when backend code or this workflow file changes on main
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install pytest boto3
+
+      # Pipeline stops here if any test fails — Lambda is never touched
+      - name: Run tests
+        run: pytest backend/tests/ -v
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # backend-config values come from secrets so the real bucket name
+      # never appears in the repo (mirrors terraform/backend.hcl.example)
+      - name: Terraform init
+        working-directory: terraform
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="key=cloud-resume/terraform.tfstate" \
+            -backend-config="region=us-east-1" \
+            -backend-config="dynamodb_table=${{ secrets.TF_LOCK_TABLE }}"
+
+      # -var passes the required bucket_name; other vars use their defaults
+      - name: Terraform apply
+        working-directory: terraform
+        run: |
+          terraform apply -auto-approve -var="bucket_name=${{ secrets.S3_BUCKET_NAME }}"

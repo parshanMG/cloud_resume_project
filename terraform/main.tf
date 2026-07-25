@@ -13,10 +13,10 @@ terraform {
   # Values here are placeholders — override them with -backend-config
   # (see terraform/backend.hcl.example) since backend blocks can't use variables.
   backend "s3" {
-    bucket         = "REPLACE_WITH_YOUR_STATE_BUCKET_NAME"
+    bucket         = "parshan-unique-state-bucket" 
     key            = "cloud-resume/terraform.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "terraform-state-lock"
+    use_lockfile   = true
     encrypt        = true
   }
 }

@@ -2,7 +2,7 @@
 
 output "api_gateway_url" {
   description = "Full URL of the visitor counter endpoint — plug this into counter.js"
-  value       = "${aws_apigatewayv2_stage.default_stage.invoke_url}/count"
+  value       = "${trimsuffix(aws_apigatewayv2_stage.default_stage.invoke_url, "/")}/count"
 }
 
 output "dynamodb_table_name" {

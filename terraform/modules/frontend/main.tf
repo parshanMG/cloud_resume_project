@@ -1,5 +1,14 @@
 # S3 + CloudFront + Route53
 
+terraform {
+  required_providers {
+    aws = {
+      source                = "hashicorp/aws"
+      configuration_aliases = [aws.us_east_1]
+    }
+  }
+}
+
 resource "aws_s3_bucket" "resume_bucket" {
   bucket = var.bucket_name
   }
@@ -48,10 +57,11 @@ resource "aws_s3_bucket_website_configuration" "static_site_bucket_website_confi
   }
 }
 
-# ── ACM Certificate (must be in us-east-1 for CloudFront) ─────────────────────
+# ── ACM Certificate — only created when domain_name is provided ─────────────
 # NOTE: the root main.tf must declare an aws.us_east_1 provider alias and pass it
 # to this module via: providers = { aws.us_east_1 = aws.us_east_1 }
 resource "aws_acm_certificate" "cert" {
+  count             = var.domain_name != null ? 1 : 0
   provider          = aws.us_east_1
   domain_name       = var.domain_name
   validation_method = "DNS"
@@ -62,25 +72,27 @@ resource "aws_acm_certificate" "cert" {
 }
 
 resource "aws_route53_record" "cert_validation" {
-  for_each = {
-    for dvo in aws_acm_certificate.cert.domain_validation_options : dvo.domain_name => {
+  # resolves to an empty map when no domain is set, so nothing is created
+  for_each = var.domain_name != null ? {
+    for dvo in aws_acm_certificate.cert[0].domain_validation_options : dvo.domain_name => {
       name   = dvo.resource_record_name
       record = dvo.resource_record_value
       type   = dvo.resource_record_type
     }
-  }
+  } : {}
 
   allow_overwrite = true
   name            = each.value.name
   records         = [each.value.record]
   ttl             = 60
   type            = each.value.type
-  zone_id         = data.aws_route53_zone.hosted_zone.zone_id
+  zone_id         = data.aws_route53_zone.hosted_zone[0].zone_id
 }
 
 resource "aws_acm_certificate_validation" "cert_validation" {
+  count                   = var.domain_name != null ? 1 : 0
   provider                = aws.us_east_1
-  certificate_arn         = aws_acm_certificate.cert.arn
+  certificate_arn         = aws_acm_certificate.cert[0].arn
   validation_record_fqdns = [for record in aws_route53_record.cert_validation : record.fqdn]
 }
 
@@ -103,7 +115,8 @@ resource "aws_cloudfront_distribution" "resume_distribution" {
   enabled             = true
   is_ipv6_enabled     = true
   default_root_object = "index.html"
-  aliases             = [var.domain_name]
+  # empty list = no custom domain, CloudFront assigns its own *.cloudfront.net URL
+  aliases             = var.domain_name != null ? [var.domain_name] : []
 
   default_cache_behavior {
     allowed_methods        = ["GET", "HEAD"]
@@ -131,25 +144,26 @@ resource "aws_cloudfront_distribution" "resume_distribution" {
     }
   }
 
+  # When no domain is set: use the free default CloudFront certificate (*.cloudfront.net)
+  # When a domain is set: use the ACM certificate we provisioned
   viewer_certificate {
-    acm_certificate_arn      = aws_acm_certificate_validation.cert_validation.certificate_arn
-    ssl_support_method       = "sni-only"
-    minimum_protocol_version = "TLSv1.2_2021"
+    cloudfront_default_certificate = var.domain_name == null ? true : null
+    acm_certificate_arn            = var.domain_name != null ? aws_acm_certificate_validation.cert_validation[0].certificate_arn : null
+    ssl_support_method              = var.domain_name != null ? "sni-only" : null
+    minimum_protocol_version        = var.domain_name != null ? "TLSv1.2_2021" : null
   }
-
-  depends_on = [aws_acm_certificate_validation.cert_validation]
 }
 
-# ── Route 53 ──────────────────────────────────────────────────────────────────
-# Looks up your existing hosted zone (created when you registered the domain)
+# ── Route 53 — only created when domain_name is provided ─────────────────────
 data "aws_route53_zone" "hosted_zone" {
+  count        = var.domain_name != null ? 1 : 0
   name         = var.hosted_zone_name
   private_zone = false
 }
 
-# A record pointing your domain at the CloudFront distribution
 resource "aws_route53_record" "resume_record" {
-  zone_id = data.aws_route53_zone.hosted_zone.zone_id
+  count   = var.domain_name != null ? 1 : 0
+  zone_id = data.aws_route53_zone.hosted_zone[0].zone_id
   name    = var.domain_name
   type    = "A"
 

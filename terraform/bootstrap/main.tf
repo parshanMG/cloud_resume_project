@@ -1,17 +1,3 @@
-# ── Terraform State Bootstrap ──────────────────────────────────────────────────
-# This is a SEPARATE, one-time-only Terraform config. It creates the S3 bucket
-# and DynamoDB lock table that the main terraform/ config will use as its
-# remote backend.
-#
-# Why separate? Terraform can't store its own backend's state IN that backend
-# before the backend exists (chicken-and-egg problem). So this bootstrap config
-# keeps its OWN local state file, run once, and is never touched again.
-#
-# Usage (run once, from this folder):
-#   cd terraform/bootstrap
-#   terraform init
-#   terraform apply
-
 terraform {
   required_version = ">= 1.5.0"
 

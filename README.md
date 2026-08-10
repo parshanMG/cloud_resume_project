@@ -1,4 +1,4 @@
-# Cloud Resume Challenge ☁️
+# Cloud Resume Challenge 
 
 My resume, hosted as a fully serverless website on AWS — with a live visitor counter, infrastructure defined as code in Terraform, and automated CI/CD through GitHub Actions.
 
